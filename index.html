@@ -1979,6 +1979,37 @@ body:not(.dev) #device .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bo
 #device .wvisual .wchar{z-index:1}
 #device .wvisual .wcard{z-index:2}
 #device .web-hero h1 em{color:var(--ultra)}
+/* ── 히어로 3번째 칸: 가치 영수증으로 이어지는 돌려드린 시간 ───── */
+#device .homehero .hh-stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr)}
+#device .homehero .hh-stats button.hh-receipt{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+  height:auto;min-height:0;padding:14px 0 16px 18px;margin:0;color:#fff;
+  text-align:left;border-left:1px solid rgba(255,255,255,.16);cursor:pointer;
+}
+#device .homehero .hh-stats button.hh-receipt span{font-size:11px;font-weight:620;color:rgba(255,255,255,.62)}
+#device .homehero .hh-stats button.hh-receipt b{font-size:23px;font-weight:800;letter-spacing:-.045em;line-height:1.15;display:flex;align-items:center;gap:5px}
+#device .homehero .hh-stats button.hh-receipt b svg{width:14px;height:14px;opacity:.7;margin-top:1px}
+#device .homehero .hh-stats button.hh-receipt:hover b{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:420px){
+  #device .homehero .hh-stats{grid-template-columns:minmax(0,.9fr) minmax(0,.9fr) minmax(0,1.2fr)}
+  #device .homehero .hh-stats button.hh-receipt{padding-left:12px}
+  #device .homehero .hh-stats button.hh-receipt b{font-size:17px;letter-spacing:-.04em}
+  #device .homehero .hh-stats button.hh-receipt>svg{display:none}
+  #device .homehero .hh-stats button.hh-receipt span{font-size:10.5px;white-space:nowrap}
+}
+
+/* ── 넓은 데스크톱: 히어로·본문 폭 정리, 통계 3열 균등 ─────────── */
+#device[data-view="pc"] .homehero .hh-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+#device[data-view="pc"] .homehero .hh-stats button{justify-self:end;align-self:center}
+@media (min-width:1500px){
+  #device[data-view="pc"] .homehero{max-width:1240px;margin-left:auto;margin-right:auto}
+  #device[data-view="pc"] .secretary-grid,
+  #device[data-view="pc"] .report-grid,
+  #device[data-view="pc"] .connect-grid{max-width:1240px;margin-left:auto;margin-right:auto}
+  #device[data-view="pc"] .todayhead{max-width:1240px;margin-left:auto;margin-right:auto;padding-left:34px;padding-right:34px}
+}
+
 /* ── 가치 영수증 시트 ───────────────────────────────────────── */
 #device .receipt-hero{padding:2px 0 14px;border-bottom:1px solid var(--leading)}
 #device .receipt-big{display:flex;align-items:baseline;gap:10px;margin-top:8px}
@@ -4120,7 +4151,7 @@ const ORDERS = [
         '<div class="hh-stats">' +
           '<div><span>자율 완료</span><b class="tnum">' + (verified + 1) + "<small>건</small></b></div>" +
           '<div><span>승인 대기</span><b class="tnum">' + pending.length + "<small>건</small></b></div>" +
-          '<button data-act="sheet" data-sheet="receipt">가치 영수증' + ic("chev", "", 13) + "</button>" +
+          '<button class="hh-receipt" data-act="sheet" data-sheet="receipt" aria-label="가치 영수증 열기"><span>돌려드린 시간</span><b class="tnum">' + esc(R.returned) + '</b>' + ic("chev", "", 13) + "</button>" +
         "</div></div>" +
       '<div class="secretary-grid"><div class="col-main">' +
         '<div class="wrap" style="padding-bottom:6px">' + doneCard + "</div>" +
