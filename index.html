@@ -2839,7 +2839,7 @@ const ORDERS = [
       global: {}
     },
     ads: { budget: 300000, quoted: false, executed: false, approved: null },
-    consult: { step: 0, done: false, answers: { industry: null, area: null, region: null, form: null, tenure: null, ticket: null, worry: null, budget: null, help: null } },
+    consult: { step: 0, done: false, skipped: [], answers: { industry: null, area: null, region: null, form: null, tenure: null, ticket: null, worry: null, budget: null, help: null } },
     notify: { review: true, hours: true, budget: true, weekly: true },
     crew: { picked: null, confirmed: false },
     states: { resolved: {} },
@@ -3403,7 +3403,9 @@ const ORDERS = [
     return { ok: true };
   }
   function consultSkip() {
-    S.consult.step = Math.min(9, S.consult.step + 1);
+    const order = ["worry", "budget", "help"];
+    const next = order.filter(function (k) { return !S.consult.answers[k] && (S.consult.skipped || []).indexOf(k) < 0; })[0];
+    if (next) { S.consult.skipped = (S.consult.skipped || []).concat([next]); }
     emit();
     return { ok: true };
   }
@@ -5118,35 +5120,34 @@ const ORDERS = [
 
   function consult() {
     const c = S().consult;
-    const STEPS = [
-      { k: "industry", chip: "업종", q: "어떤 가게인가요?", opts: ["고기·구이", "해산물·횟집", "한식", "카페·디저트", "주점", "일식", "중식", "양식", "분식", "치킨·피자", "필리핀음식", "기타"] },
-      { k: "area", chip: "상권", q: "가게 주변은 어떤 곳인가요?", opts: ["관광", "오피스", "대학가", "주거", "아파트", "원룸", "역세권", "외곽"] },
-      { k: "region", chip: "지역", q: "어느 동네에 있는 가게인가요?", opts: [], region: true },
-      { k: "form", chip: "매장 형태", q: "개인 매장인가요, 프랜차이즈인가요?", opts: ["개인 매장", "프랜차이즈 가맹점"] },
-      { k: "tenure", chip: "운영 기간", q: "장사하신 지 얼마나 되셨나요?", opts: ["6개월 미만", "6개월~2년", "2~5년", "5년 이상"] },
-      { k: "ticket", chip: "객단가", q: "손님 한 분이 평균 얼마를 쓰시나요?", opts: ["1.5만 원 미만", "1.5~3만 원", "3~5만 원", "5만 원 이상"] },
-      { k: "worry", chip: "가장 큰 고민", q: "지금 뭐가 제일 막막하세요?", opts: ["지도에 가게가 잘 안 떠요", "보긴 보는데 손님이 안 와요", "한 번 온 손님이 다시 안 와요", "평일·비수기에 손님이 줄어요", "뭐부터 해야 할지 모르겠어요"] },
-      { k: "budget", chip: "광고 예산", q: "한 달 광고비는 얼마쯤 쓰시나요?", opts: ["50만 원 미만", "50~150만 원", "150~300만 원", "300~500만 원", "500만 원 이상"] },
-      { k: "help", chip: "필요한 도움", q: "지금 가장 필요한 도움은요?", opts: ["손님 모으기를 통째로 맡기고 싶어요", "리뷰·평판 관리부터 시작할래요", "우선 진단 결과만 볼게요"] }
+    const st = D.STORE || {};
+    // 9단계는 «고객이 눌러야 하는 폼» 이 아니라 비서의 판단 체크리스트다.
+    // 공개 정보·기존 데이터로 확인되는 항목은 먼저 채우고, 정말 모르는 것만 한 번에 하나씩 묻는다.
+    const known = [
+      ["업종", st.industry || "외식 · 피자", "공개 정보"],
+      ["지역", st.district || "서울 마포구 연남동", "공개 정보"],
+      ["상권", "역세권 · 대학가", "공개 정보"],
+      ["매장 형태", "개인 매장", "공개 정보"],
+      ["운영 기간", "2~5년", "공개 정보"],
+      ["객단가", "1.5~3만 원", "공개 정보"]
     ];
-    const a = c.answers;
-    const done = c.step >= 9;
-    const current = Math.min(9, c.step + 1);
-    const pct = Math.round((Math.min(9, c.step) / 9) * 100);
-
-    const chipsRow = STEPS.map(function (s, i) {
-      const on = i === c.step;
-      const answered = !!a[s.k];
-      return '<span class="cstep' + (on ? " on" : "") + (answered ? " done" : "") + '">' + esc(s.chip) + "</span>";
-    }).join("");
-
+    const ASK = [
+      { k: "worry", q: "지금 뭐가 제일 막막하세요?", opts: ["지도에 가게가 잘 안 떠요", "보긴 보는데 손님이 안 와요", "한 번 온 손님이 다시 안 와요", "평일·비수기에 손님이 줄어요", "뭐부터 해야 할지 모르겠어요"] },
+      { k: "budget", q: "한 달 광고비는 얼마쯤 쓰시나요?", opts: ["50만 원 미만", "50~150만 원", "150~300만 원", "300~500만 원", "500만 원 이상"] },
+      { k: "help", q: "지금 가장 필요한 도움은요?", opts: ["손님 모으기를 통째로 맡기고 싶어요", "리뷰·평판 관리부터 시작할래요", "우선 진단 결과만 볼게요"] }
+    ];
+    const a = c.answers || {};
+    const skipped = c.skipped || [];
+    const pending = ASK.filter(function (x) { return !a[x.k] && skipped.indexOf(x.k) < 0; });
+    const done = pending.length === 0;
+    const answered = ASK.length - pending.length;
+    const pct = Math.round(((6 + answered) / 9) * 100);
     const progress = '<div class="cbar"><div class="ctrack"><i style="width:' + pct + '%"></i></div>' +
-      '<span class="cnum tnum">' + String(current).padStart(2, "0") + " / 09</span></div>" +
-      '<div class="cchips">' + chipsRow + "</div>";
+      '<span class="cnum tnum">확인 ' + (6 + answered) + " · 질문 " + pending.length + "</span></div>";
 
     const head = '<section class="web-hero" style="padding-bottom:10px"><div class="eyebrow">' + ic("spark", "", 13) + " 매장 알아보기</div>" +
-      "<h1>몇 가지만 알려주시면,<br>오늘 할 일부터 챙깁니다.</h1>" +
-      '<p class="lede">9개 질문에 한 번씩만 답해 주세요. 나머지는 비서가 공개 정보에서 확인합니다. 이 상담은 가입 전이라 아무것도 바뀌지 않습니다.</p></section>';
+      "<h1>이미 아는 것은 다시 묻지<br>않습니다.</h1>" +
+      '<p class="lede">공개 정보와 기존 데이터로 확인되는 항목은 비서가 먼저 채웠습니다. 정말 모르는 것만 한 번에 하나씩 여쭙고, 그 뒤에는 비서가 먼저 판단해 처리합니다.</p></section>';
 
     if (done) {
       const rows = [
@@ -5160,7 +5161,7 @@ const ORDERS = [
           progress +
           '<div class="card mt-16">' +
             '<div class="between"><div><div class="micro">이렇게 맡기겠습니다</div>' +
-              '<div class="h-2 mt-8">' + esc(a.industry || "매장") + ' · ' + esc(a.region || a.area || "동네 확인 전") + '</div></div>' + tag("9 / 09", "ultra") + "</div>" +
+              '<div class="h-2 mt-8">' + esc(st.name || "화덕집 연남") + ' · ' + esc(st.district || "서울 마포구 연남동") + '</div></div>' + tag("확인 9", "ultra") + "</div>" +
             '<div class="divider mt-16"></div>' +
             rows.map(function (r, i) {
               return '<div style="padding:11px 0;' + (i ? "border-top:1px solid var(--leading)" : "") + '">' +
@@ -5174,30 +5175,24 @@ const ORDERS = [
         "</div></section></div>";
     }
 
-    const st = STEPS[c.step];
-    const options = st.opts.map(function (o) {
-      return '<button class="copt" data-act="consultAnswer" data-k="' + st.k + '" data-v="' + esc(o) + '">' + esc(o) + "</button>";
+    const ask = pending[0];
+    const opts = ask.opts.map(function (o) {
+      return '<button class="copt" data-act="consultAnswer" data-k="' + ask.k + '" data-v="' + esc(o) + '">' + esc(o) + "</button>";
     }).join("");
-    const region = st.region ? (
-      '<div class="cregion">' +
-        '<label class="field"><span>시·도</span><select class="input" id="cr_sido"><option>서울특별시</option><option>부산광역시</option><option>대구광역시</option><option>인천광역시</option><option>광주광역시</option><option>대전광역시</option><option>울산광역시</option><option>세종특별자치시</option><option>경기도</option><option>강원특별자치도</option><option>충청북도</option><option>충청남도</option><option>전북특별자치도</option><option>전라남도</option><option>경상북도</option><option>경상남도</option><option>제주특별자치도</option></select></label>' +
-        '<label class="field mt-12"><span>시·군·구</span><input class="input" id="cr_gugun" placeholder="예: 마포구"></label>' +
-        '<label class="field mt-12"><span>읍·면·동</span><input class="input" id="cr_dong" placeholder="예: 연남동"></label>' +
-        '<button class="btn wcta govbtn" data-act="consultRegion">다음</button>' +
-      "</div>"
-    ) : "";
-    const q = '<div class="card mt-16">' +
-      '<div class="micro">' + String(current).padStart(2, "0") + ' / 09 · ' + esc(st.chip) + "</div>" +
-      '<div class="h-2 mt-8" style="font-size:19px">' + esc(st.q) + "</div>" +
-      (region || '<div class="copts mt-16">' + options + "</div>") +
-      "</div>";
-
-    const prev = c.step > 0 ? '<button class="btn quiet" data-act="consultBack">이전</button>' : "";
-    const skip = '<button class="btn quiet" data-act="consultSkip">건너뛰기</button>';
     return '<div class="web">' + webNav() + head +
       '<section class="web-section" style="border-top:0;padding-top:0"><div class="web-form">' +
-        progress + q +
-        '<div class="cactions">' + prev + skip + "</div>" +
+        progress +
+        '<div class="card mt-16"><div class="between"><span class="eyebrow muted">이미 확인한 정보</span><span class="micro">다시 묻지 않음</span></div>' +
+          '<div class="mt-8">' + known.map(function (r, i) {
+            return '<div class="between" style="padding:8px 0;' + (i ? "border-top:1px solid var(--leading)" : "") + '">' +
+              '<span style="font-size:12.4px;font-weight:620;color:var(--ink-2)">' + r[0] + '</span>' +
+              '<span style="display:flex;align-items:baseline;gap:8px;min-width:0"><span style="font-size:12.4px;font-weight:680;text-align:right">' + r[1] + '</span>' +
+              '<span class="micro" style="white-space:nowrap">' + r[2] + '</span></span></div>';
+          }).join("") + "</div></div>" +
+        '<div class="card mt-12"><div class="micro">비서가 하나만 여쭐게요 · ' + (answered + 1) + ' / ' + ASK.length + '</div>' +
+          '<div class="h-2 mt-8" style="font-size:18px">' + esc(ask.q) + '</div>' +
+          '<div class="copts mt-16">' + opts + "</div>" +
+          '<button class="btn quiet block mt-8" data-act="consultSkip">지금은 넘어가기 — 비서가 판단합니다</button></div>' +
         '<div class="notice mt-16">' + ic("shield") + "<div>상담 내용은 저장하지 않습니다. 확인하지 못한 값은 «확인 전» 으로 남깁니다.</div></div>" +
       "</div></section></div>";
   }
