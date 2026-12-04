@@ -4875,11 +4875,11 @@ const ORDERS = [
           '<p class="lede">TOYB는 전 세계 독립 사업자에게 본사 수준의 운영 역량을 제공하는 AI 경영 비서이자 운영 조직입니다. 광고·지도·검색·리뷰·매출·정산·비용·상권·고객 유입을 따로 다루지 않고 하나의 지능으로 연결해, 매장 이름 하나로 시작합니다.</p>' +
           '<p class="lede" style="margin-top:10px;font-size:12.5px;color:var(--ink-3)">국내 <b>684만</b> · 전 세계 <b>5,730만</b> 검증 사업체 데이터로 같은 업종과 비교하고, <b>45개 플랫폼 · 38개국</b>을 한 엔진이 감시합니다.</p>' +
           '<div class="wvalues">' +
-            '<div><b>정산</b><span>카드사별 들어올 돈 · 수수료 · 보류</span></div>' +
-            '<div><b>비용·남는 돈</b><span>재료비·인건비를 넣으면 남는 돈</span></div>' +
-            '<div><b>세무·지원금</b><span>세금계산서 · 신고 일정 · 맞춤 공고</span></div>' +
-            '<div><b>운영</b><span>리뷰 답글 · 예약 · 게시 · 발주 확인</span></div>' +
-            '<div class="wvaltime"><b>돌려드린 시간 12시간 40분</b><span>아낀 돈 18,400원 · 시연 기준</span></div>' +
+            '<div><b>4대 지도·현지 채널</b><span>한국 4대 지도 · 해외는 그 나라 현지 서비스</span></div>' +
+            '<div><b>리뷰·문의 대응</b><span>초안 → 승인 → 게시 → 재확인</span></div>' +
+            '<div><b>정산·지원금·세무</b><span>입금·마감 일정을 놓치지 않게 챙김</span></div>' +
+            '<div><b>매장 운영</b><span>예약·게시·발주 확인까지 대신 처리</span></div>' +
+            '<div class="wvaltime"><b>오늘 대신 처리 12건 · 사장님 개입 0회</b><span>돌려드린 시간 12시간 40분 · 시연 기준</span></div>' +
           "</div>" +
           '<div class="wstart">' +
             '<label class="field"><span>매장 이름</span><input class="input" id="wl-store" type="text" placeholder="{ST}" autocomplete="off"></label>' +
@@ -5218,17 +5218,16 @@ const ORDERS = [
   function diagnose() {
     const st = S(), d = st.diagnosis;
     const head = '<section class="web-hero" style="padding-bottom:16px"><div class="eyebrow">10초 무료 진단</div>' +
-      "<h1>지금 내 매장의 돈은,<br>어디서 새고 있을까요?</h1>" +
-      '<p class="lede">매장 이름 하나면 됩니다. 공개 정산·공고 자료에서 확인되는 경영 항목만 담백하게 정리하고, 연동이 필요한 항목은 «연동 전» 으로 표시합니다.</p></section>';
+      "<h1>매장 이름 하나면,<br>오늘 대신 처리할 일부터.</h1>" +
+      '<p class="lede">비서가 4대 지도와 현지 채널을 먼저 읽고, 오늘 사장님 대신 처리할 수 있는 운영 업무를 골라 옵니다. 점수나 등급은 매기지 않습니다.</p></section>';
 
     if (d.stage === "result" && d.score) {
       const rows = [
-        ["카드 정산 수수료·보류", "수수료 56,900원 · 보류 120,000원", "12월 1일 정산 · 카드 3사", "확인"],
-        ["재료비·인건비 대비 남는 돈", "재료비 41% · 인건비 22%", "입력값 기준 · 업종 중앙값 34%", "확인"],
-        ["미신청 지원금·세무 일정", "공고 2건 마감 임박 · 부가세 12월 25일", "공고 기준 · 마감 12일 전", "확인"],
-        ["카드사별 계약 수수료율", "연동하면 대조합니다", "카드 정산 연동 전", "연동 전"],
-        ["채널 45곳 감시", "38개국 플랫폼 한 엔진", "로그인 없이 상태만 확인", "확인"],
-        ["이번 달 비용 상세", "재료비·인건비를 넣으면 계산합니다", "입력 전", "연동 전"]
+        ["채널 상태 감시·동기화", "45곳 중 3곳 반영 대기 · 나머지 일치", "비서가 오늘 다시 읽고 맞춥니다", "처리"],
+        ["리뷰·문의 응대", "새 리뷰 4건 · 문의 2건", "초안 → 승인 → 게시 → 재확인", "처리"],
+        ["정산 입금 확인", "12월 1일 정산 · 들어올 돈 확인", "카드 3사 · 입금일 계산", "처리"],
+        ["지원금·세무 일정", "마감 12일 전 2건 · 부가세 12월 25일", "준비서류까지 챙깁니다", "처리"],
+        ["예약·게시·발주 확인", "오늘 확인할 3건", "사장님 대신 확인하고 보고", "처리"]
       ];
       return '<div class="web">' + webNav() + head +
         '<section class="web-section" style="border-top:0;padding-top:0">' +
@@ -5274,33 +5273,33 @@ const ORDERS = [
 
   function benchmark() {
     const st = S(), b = st.benchmark;
-    const head = '<section class="web-hero" style="padding-bottom:16px"><div class="eyebrow">상권 비교</div>' +
-      "<h1>같은 동네, 같은 업종의<br>수익성과 비교합니다.</h1>" +
-      '<p class="lede">매장 이름 하나면 됩니다. 배달·결제 수수료, 정산 누수, 비용·남는 돈 여력, 운영에 쓰는 시간을 같은 업종 중앙값과 견줍니다.</p></section>';
+    const head = '<section class="web-hero" style="padding-bottom:16px"><div class="eyebrow">본사 운영팀</div>' +
+      "<h1>직원 한 명 뽑지 않고,<br>본사 운영팀이 매일 일합니다.</h1>" +
+      '<p class="lede">국내는 네이버 스마트플레이스·카카오맵·티맵·Google 비즈니스 프로필 4대 지도를, 해외 38개국은 그 나라 사장님이 실제 쓰는 현지 서비스를 — 비서가 사장님 손 대신 매일 점검·동기화·대응하고 처리 결과만 보고합니다.</p></section>';
 
     if (b.stage === "result" && b.result) {
       const r = b.result;
       const rows = [
-        ["배달·결제 수수료율", "8.4%", "중앙값 6.9%", "+1.5%p", "warn"],
-        ["정산 누수·환급 확인", "176,900원", "중앙값 92,000원", "+84,900원", "warn"],
-        ["비용·남는 돈 여력", "37%", "중앙값 41%", "-4%p", "warn"],
-        ["운영에 쓰는 시간", "주 9시간", "중앙값 6시간", "+3시간", "warn"]
+        ["4대 지도·채널 점검", "45곳 중 3곳 반영 대기", "다시 읽고 맞추는 중", "처리 중", "warn"],
+        ["리뷰·문의 대응", "새 리뷰 4건 · 문의 2건", "초안 → 승인 → 게시 → 재확인", "완료 6건", "good"],
+        ["정산 입금·일정 챙김", "12월 1일 정산 확인", "입금일·지원금 마감·세무 일정", "완료", "good"],
+        ["오늘 대신 처리", "12건", "사장님 개입 0회 · 돌려드린 시간 12시간 40분", "12건", "good"]
       ];
       return '<div class="web">' + webNav() + head +
         '<section class="web-section" style="border-top:0;padding-top:0">' +
           '<div class="card">' +
             '<div class="between"><div><div class="micro">' + esc(r.query || "화덕집 연남") + '</div>' +
-              '<div class="h-2 mt-8">같은 업종 ' + r.samples + '곳 중앙값과 비교</div>' +
-              '<div class="micro mt-8">국내 684만 · 전 세계 5,730만 검증 사업체 중 같은 업종·동네 표본 · 2026-12-03</div></div>' + tag("시연", "plain") + "</div>" +
+              '<div class="h-2 mt-8">오늘 비서가 대신 처리한 일</div>' +
+              '<div class="micro mt-8">국내 684만 · 전 세계 5,730만 검증 사업체 기준 · 45개 플랫폼·38개국 단일 운영 엔진 · 시연</div></div>' + tag("시연", "plain") + "</div>" +
             '<div class="divider mt-16"></div>' +
             rows.map(function (row, i) {
               return '<div class="between" style="padding:11px 0;align-items:flex-start;' + (i ? "border-top:1px solid var(--leading)" : "") + '">' +
                 '<div style="min-width:0;flex:1"><div style="font-size:12.8px;font-weight:660">' + row[0] + '</div>' +
-                '<div class="micro mt-4">우리 매장 ' + row[1] + ' · ' + row[2] + '</div></div>' +
+                '<div class="micro mt-4">' + row[1] + ' · ' + row[2] + '</div></div>' +
                 '<span style="font-size:12.5px;font-weight:700;color:' + (row[4] === "warn" ? "var(--warn)" : "var(--good)") + ';white-space:nowrap">' + row[3] + '</span></div>';
             }).join("") +
-            '<button class="btn block mt-16" data-act="go" data-route="signup">빈틈부터 채우기</button>' +
-            '<p class="micro mt-8" style="text-align:center">중앙값은 같은 업종·같은 동네 표본의 중앙값입니다. 시연 데이터입니다.</p>' +
+            '<button class="btn block mt-16" data-act="go" data-route="signup">운영 맡기기 · 결제 없음</button>' +
+            '<p class="micro mt-8" style="text-align:center">한국은 4대 지도, 해외는 그 나라 현지 서비스 기준입니다. 시연 데이터입니다.</p>' +
           "</div>" +
         "</section></div>";
     }
@@ -5308,7 +5307,7 @@ const ORDERS = [
     return '<div class="web">' + webNav() + head +
       '<section class="web-section" style="border-top:0;padding-top:0">' +
         '<div class="card"><label class="field"><span>내 매장</span><input class="input" id="bm_q" type="text" value="' + esc(b.query || "") + '" placeholder="{ST}"></label>' +
-          '<button class="btn block mt-12" data-act="benchmarkStart">비교하기</button></div>' +
+          '<button class="btn block mt-12" data-act="benchmarkStart">오늘 맡길 일 보기</button></div>' +
         (b.stage === "loading" ? '<div class="card mt-12"><div class="bar"><i style="width:60%"></i></div><p class="micro mt-8">같은 업종·동네 매장을 읽는 중</p></div>' : "") +
         '<div class="notice mt-16">' + ic("map") + "<div>국내 4대 지도와 해외 38개국 플랫폼의 공개 정보만 씁니다. 손님 개인정보는 읽지 않습니다.</div></div>" +
       "</section>" +
