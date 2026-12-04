@@ -617,6 +617,11 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .metricrow .mval{font-size:14px;font-weight:740;letter-spacing:-.02em;text-align:right;white-space:nowrap}
 .metricrow .mval small{font-weight:600;color:var(--ink-4);font-size:10px;margin-left:3px}
 .metricrow .mval .miss{color:var(--ink-4);font-weight:640}
+/* 시트 안 지표행은 «라벨 | 값» 2열이다 — 성적표(3열: 번호·라벨·값)의 규칙을 물려받지 않는다.
+   2026-12-04 실측: 18px 열에 라벨이 들어가 «하/루/개/입» 처럼 한 글자씩 세로로 깨졌다. */
+.sheet-body .metricrow{grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.sheet-body .metricrow .mname{min-width:0;overflow-wrap:anywhere}
+.sheet-body .metricrow .mval{white-space:nowrap;flex-shrink:0}
 
 /* connect */
 .pfrow{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid var(--leading)}
@@ -2569,26 +2574,26 @@ body:not(.dev) #device .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bo
     columns: [
       { label: "예상 절약 시간", display: "38시간 20분", kind: "estimated" },
       { label: "추정 시간 가치", display: "143,000원", kind: "estimated" },
-      { label: "확인 현금 절감", display: "증빙 확인 전", kind: "unverified" },
-      { label: "확인 매출 기여", display: "리드백 확인 전", kind: "unverified" }
+      { label: "확인 현금 절감", display: "확인 전", kind: "unverified" },
+      { label: "확인 매출 기여", display: "확인 전", kind: "unverified" }
     ],
     counts: { completed: 42, verified: 38, failed: 1 },
     metrics: [
-      { n: 1, name: "자율 업무 완료율", value: "91", unit: "%", sub: "표본 42건 · 고객 개입 없이 완료", state: "measured", hero: true },
-      { n: 2, name: "실제 결과 검증률", value: "76", unit: "%", sub: "표본 38건", state: "measured" },
-      { n: 3, name: "하루 개입 횟수", value: "1.8회", sub: "30일 기록 · 표본 30일", state: "measured" },
-      { n: 4, name: "업무당 사장님 소요 시간", value: "24초", sub: "표본 42건", state: "measured" },
-      { n: 5, name: "O/X 승인·거절 비율", value: "82 / 18", unit: "%", sub: "표본 44건", state: "measured" },
+      { n: 1, name: "운영 자동 처리율", value: "91", unit: "%", sub: "표본 42건 · 사장님 개입 없이 완료", state: "measured", hero: true },
+      { n: 2, name: "결과 검증률", value: "76", unit: "%", sub: "실행 뒤 재조회까지 확인 · 표본 38건", state: "measured" },
+      { n: 3, name: "확인한 카드 정산", value: "3곳", sub: "카드사별 · 12월 1일 정산", state: "measured" },
+      { n: 4, name: "지원금 마감 임박", value: "2건", sub: "마감 12일 전 · 준비서류 3개", state: "measured" },
+      { n: 5, name: "정산 수수료·보류", value: "176,900원", sub: "12월 1일 정산 · 카드 3사", state: "measured" },
       { n: 6, name: "최초 설정 완료 시간", value: "2분 52초", sub: "가입 시작 → 첫 업무 카드", state: "measured" },
       { n: 7, name: "최초 설정 질문 수", value: "4개", sub: "자동 확인으로 대체 17개", state: "measured" },
-      { n: 8, name: "절감된 업무 시간", value: "12시간 40분", sub: "함께한 35일 기준", state: "measured" },
+      { n: 8, name: "돌려드린 시간", value: "12시간 40분", sub: "함께한 35일 기준", state: "measured" },
       { n: 9, name: "만족도 · 구독 유지율", value: "4.6", unit: "/5", sub: "유지율 — · 첫 결제 전", state: "partial" }
     ],
     monthRows: [
-      { label: "고객 문의·리뷰", count: 18, time: "4시간 30분" },
-      { label: "매장 정보·보호", count: 6, time: "1시간 30분" },
-      { label: "디지털 자산", count: 9, time: "3시간 45분" },
-      { label: "외국인 고객", count: 3, time: "1시간 00분" }
+      { label: "정산·수수료 확인", count: 9, time: "3시간 45분" },
+      { label: "원가·마진 점검", count: 6, time: "1시간 30분" },
+      { label: "세무·지원금 일정", count: 4, time: "2시간 10분" },
+      { label: "운영 자동 처리", count: 18, time: "4시간 30분" }
     ]
   };
 
@@ -2792,9 +2797,9 @@ const ORDERS = [
     activity: [],
     decisions: { approve: 0, decline: 0, sample: 0 },
     chat: [
-      { from: "TOBI", text: "사장님, 아침에 지도 세 곳을 다시 읽었습니다. 영업시간이 8일째 어긋나 있어서 두 곳은 바로 맞췄고, {PD}은 중요 정보 변경이라 확인을 받겠습니다.", at: "08:12", sign: true },
-      { from: "me", text: "영업시간 지도에도 21:00으로 올려줘", at: "08:40" },
-      { from: "TOBI", text: "네. 세 곳에 반영하고, 반영된 화면까지 다시 읽어서 확인하겠습니다. 결과는 처리 완료로 보고드리겠습니다.", at: "08:41", card: "card-hours" }
+      { from: "TOBI", text: "사장님, 아침에 카드 3사 정산과 원가·세무 일정을 먼저 확인했습니다. 12월 1일 정산에서 수수료 56,900원·보류 120,000원이 빠졌고, 지원금 2건은 마감이 12일 남았습니다.", at: "08:12", sign: true },
+      { from: "me", text: "이번 주 들어올 돈부터 보여줘", at: "08:40" },
+      { from: "TOBI", text: "네. 카드사별 입금예정액과 수수료·보류를 한 장으로 정리했습니다. 반영한 뒤 다시 읽어 확인하고 결과를 보고드리겠습니다.", at: "08:41", card: "card-hours" }
     ],
     chatBusy: false,
     chatDraft: "",
@@ -3436,8 +3441,8 @@ const ORDERS = [
       emit();
       if (i >= 3) {
         S.diagnosis.stage = "result";
-        S.diagnosis.score = { total: 68, measured: 3, all: 10, grade: "보완 필요" };
-        log("무료 진단 결과: 68점 · 잰 항목 3/10");
+        S.diagnosis.score = { measured: 4, linked: 2 };
+        log("무료 진단 결과: 경영 점검 4건 · 연동 전 2건");
         emit();
         return;
       }
@@ -3453,12 +3458,12 @@ const ORDERS = [
     later(function () {
       S.benchmark.stage = "result";
       S.benchmark.result = {
-        score: 71, peer: 64, samples: 128,
+        samples: 128,
         rows: [
-          { l: "지도 노출", me: "1,937", peer: "1,540", d: "+26%" },
-          { l: "리뷰 수", me: "182", peer: "214", d: "-15%" },
-          { l: "답글률", me: "63%", peer: "41%", d: "+22p" },
-          { l: "사진 수", me: "31", peer: "48", d: "-35%" }
+          { l: "배달·결제 수수료율", me: "8.4%", peer: "6.9%", d: "+1.5%p", tone: "warn" },
+          { l: "정산 누수·환급 확인", me: "176,900원", peer: "92,000원", d: "+84,900원", tone: "warn" },
+          { l: "원가·마진 여력", me: "37%", peer: "41%", d: "-4%p", tone: "warn" },
+          { l: "운영에 쓰는 시간", me: "주 9시간", peer: "주 6시간", d: "+3시간", tone: "warn" }
         ]
       };
       log("상권 비교 완료");
@@ -4082,9 +4087,9 @@ const ORDERS = [
         '<div class="tnum mt-8" style="font-size:34px;font-weight:800;letter-spacing:-.045em;line-height:1">' + doneCount + "</div></div>" +
         '<button class="btn quiet sm" data-act="sheet" data-sheet="worklog">업무 내역' + ic("chev", "", 13) + "</button></div>" +
       '<div class="mt-8" role="list">' +
-        doneItem("지도 정보 관리", "{PA}·{PB} 반영 · {PD} 심사", "부분 성공", "warn") +
-        doneItem("고객 리뷰 답변", "검증 완료 2", "전체 성공", "good") +
-        doneItem("주변 상권 변화 분석", T.todayLabel(), "전체 성공", "good") +
+        doneItem("카드 정산 확인", "카드 3사 · 수수료 56,900원 · 보류 120,000원", "부분 성공", "warn") +
+        doneItem("원가·마진 점검", "재료비 41% · 인건비 22% · 입력값 기준", "전체 성공", "good") +
+        doneItem("지원금·세무 일정", "마감 2건 · 준비서류 3개", "전체 성공", "good") +
       "</div></div>";
 
     const businessRows = [
@@ -4138,7 +4143,7 @@ const ORDERS = [
       shown.map(bubble).join("") +
       (st.chatBusy ? '<div class="msg">' + avatar(26) + '<div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div></div>' : "");
 
-    const sugg = ["오늘 뭐 해야 해?", "리뷰 답글 상태", "이번 달 광고비", "사진 올리면 뭐 해?"];
+    const sugg = ["오늘 뭐 해야 해?", "이번 주 들어올 돈", "지원금 마감", "원가·마진 보기"];
     const composer = '<form class="composer" id="askform" novalidate>' +
       '<div class="sugg">' + sugg.map(function (s) { return '<button data-act="sugg" data-text="' + esc(s) + '">' + esc(s) + "</button>"; }).join("") + "</div>" +
       '<div class="box"><input id="asktext" name="question" type="text" placeholder="비서에게 무엇이든 말씀하세요." value="' + esc(st.chatDraft) + '" aria-label="비서에게 보낼 말">' +
@@ -4302,9 +4307,9 @@ const ORDERS = [
       { k: "handled", l: "대신 처리한 업무", v: counts.completed + "건", s: "이번 달 완료 · 재조회 확인 " + counts.verified + "건", st: "measured" },
       { k: "time", l: "돌려드린 시간", v: R.returned, s: "함께한 " + R.together + " 누적", st: "estimated" },
       { k: "intervention", l: "개입 감소", v: "하루 1.8회", s: "승인·질문만 · 30일 표본", st: "measured" },
-      { k: "cost", l: "비용 절감", v: "확인 현금 절감", s: "증빙 확인 전 · 0으로 채우지 않음", st: "unverified" },
-      { k: "revenue", l: "매출·이익 개선", v: "확인 매출 기여", s: "리드백 확인 전 · 미확인", st: "unverified" },
-      { k: "opportunity", l: "기회 발견·실행", v: "7건 발견 · 5건 실행", s: "영업시간·사진·리뷰·메뉴", st: "measured" },
+      { k: "cost", l: "비용 절감", v: "확인 전", s: "정산·수수료 반영 전", st: "unverified" },
+      { k: "revenue", l: "매출·이익 개선", v: "확인 전", s: "정산·원가 입력 전", st: "unverified" },
+      { k: "opportunity", l: "기회 발견·실행", v: "7건 발견 · 5건 실행", s: "정산·원가·세무·운영", st: "measured" },
       { k: "exit", l: "해지 시 복귀 업무량", v: "월 42건 · 12시간 40분", s: "해지하면 사장님에게 돌아오는 일", st: "estimated" }
     ];
     const value7 = v7map.map(function (x) {
@@ -4328,17 +4333,15 @@ const ORDERS = [
     const receipt = '<div class="receipt-card" data-report="2026-12">' +
         '<div class="rh">' + avatar(32) + '<div class="rt"><b>가치 영수증</b>' + esc(T.storeName()) + " · " + esc(D.STORE.industry) + "</div>" + '<span class="simtag">' + (T.market().cc === "KR" ? "시연 데이터" : T.market().cur + " 환산") + "</span></div>" +
         '<div class="autonomy" style="margin-top:10px">' +
-          '<div class="between"><span class="al">고객 개입 없이 완료한 업무</span><span class="micro">보조 지표 · 35일 표본 42건</span></div>' +
-          '<div class="av"><b class="tnum">91</b><span>%</span><em>42건 중 38건 · 실패 1건</em>' +
-            '<span class="goal">지향 목표 100%</span></div>' +
+          '<div class="between"><span class="al">운영 자동 처리율</span><span class="micro">35일 표본 42건</span></div>' +
+          '<div class="av"><b class="tnum">91</b><span>%</span><em>42건 중 38건 완료 · 1건 재확인 중</em></div>' +
           '<div class="bar mt-8"><i style="width:91%"></i></div>' +
-          '<p class="micro mt-8">100%는 현재 수치가 아니라 지향 목표입니다. 완료는 ‘반영 후 재조회로 확인’까지 센 값입니다.</p>' +
         "</div>" +
         '<div class="twolines">' +
           '<div class="tl"><span>함께한 시간</span><b class="tnum">' + esc(R.together) + "</b></div>" +
           '<div class="tl"><span>돌려드린 시간</span><b class="tnum ultra">' + esc(R.returned) + "</b></div>" +
         "</div>" +
-        '<div class="between mt-12"><span class="eyebrow muted">7대 가치 — 항목별 상태</span><span class="micro">실측 · 추정 · 미확인 구분</span></div>' +
+        '<div class="between mt-12"><span class="eyebrow muted">이번 달 가치</span><span class="micro">실측 · 추정</span></div>' +
         '<div class="v7">' + value7 + "</div>" +
         '<div class="fourcol">' + columns + "</div>" +
         '<div class="counts">' +
@@ -4650,19 +4653,19 @@ const ORDERS = [
   function analysis() {
     const know = esc(D.PERSONAS[T.state.person.code].name);
     const facts = [
-      { l: "업종", v: "외식 · 피자", s: "{PA}" },
-      { l: "영업시간", v: "10:00–21:00", s: "{PB} · 오늘" },
-      { l: "대표 사진", v: "6개월 전", s: "{PD}" },
-      { l: "리뷰", v: "182개 · 답글 63%", s: "{PA} · {PD}" }
+      { l: "최근 카드 정산", v: "2,653,100원", s: "카드 3사 · 12월 1일" },
+      { l: "수수료·보류", v: "176,900원", s: "카드사별 · 12월 1일" },
+      { l: "지원금 공고", v: "7건", s: "마감 임박 2건" },
+      { l: "세무 일정", v: "12월 25일", s: "부가세 신고 준비" }
     ];
     const gaps = [
-      { t: "지도 영업시간이 8일째 다릅니다", s: "세 곳 중 두 곳이 20:00", n: "01", k: "warn" },
-      { t: "신메뉴 사진이 없습니다", s: "사진 조회 412회 · 대표 사진 6개월", n: "02", k: "plain" },
-      { t: "답글 없는 리뷰 2건", s: "별점 4.0 미만 · 사장님 확인 필요", n: "03", k: "plain" }
+      { t: "카드 수수료·보류에서 새는 돈", s: "수수료 56,900원 · 보류 120,000원 · 12월 1일", n: "01", k: "warn" },
+      { t: "재료비 비중이 업종 중앙값보다 높습니다", s: "매출 대비 41% · 중앙값 34% · 입력값 기준", n: "02", k: "plain" },
+      { t: "신청하지 않은 지원금 2건", s: "마감 12일 전 · 준비서류 3개", n: "03", k: "plain" }
     ];
     const unknown = [
-      { t: "이번 달 매출", s: "연결된 플랫폼에 없음" },
-      { t: "실제 방문 전환", s: "리드백 확인 전" }
+      { t: "카드사별 계약 수수료율", s: "연동 전" },
+      { t: "이번 달 원가 상세", s: "재료비 입력 전" }
     ];
     const gapRow = function (g, i) {
       return '<div class="between" style="padding:9px 0;' + (i ? "border-top:1px solid var(--leading)" : "") + '">' +
@@ -4675,14 +4678,14 @@ const ORDERS = [
     return '<div class="todayhead"><div><div class="t">AI 자체분석 · 공개 정보만</div><div class="n">' + know + "가 먼저 읽었습니다</div></div>" +
       '<span class="tag good">확인 완료</span></div>' +
       '<div class="wrap">' +
-      '<p class="anl-lede">확인한 것 4가지 중, 지금 손님을 잃는 빈틈이 1건 있습니다.</p>' +
+      '<p class="anl-lede">확인한 4가지 중, 이번 주에 돈이 새는 곳이 1건 있습니다.</p>' +
       '<div class="card gaphero">' +
         '<span class="eyebrow">가장 큰 빈틈</span>' +
-        '<div class="gtitle mt-8"><span class="gapno">01</span><div class="h-2">지도 영업시간이 8일째 다릅니다</div></div>' +
-        '<p class="body-sm mt-8">세 곳 중 두 곳이 20:00으로 등록되어 있습니다. 지난주 길찾기 취소 11건.</p>' +
-        '<div class="chips mt-12">' + tag("추가 비용 0원", "plain") + tag("되돌릴 수 있음", "good") + "</div>" +
-        '<button class="btn lg block mt-16" data-act="sheet" data-sheet="request">바로 맞추기</button>' +
-        '<p class="micro mt-8" style="text-align:center">두 곳은 즉시 반영 · 한 곳은 심사 요청</p>' +
+        '<div class="gtitle mt-8"><span class="gapno">01</span><div class="h-2">카드 수수료·보류에서 새는 돈</div></div>' +
+        '<p class="body-sm mt-8">12월 1일 정산에서 수수료 56,900원 · 보류 120,000원이 빠졌습니다. 카드사별 계약 요율과 대조합니다.</p>' +
+        '<div class="chips mt-12">' + tag("연동 전 확인", "plain") + tag("되돌릴 수 있음", "good") + "</div>" +
+        '<button class="btn lg block mt-16" data-act="sheet" data-sheet="request">정산 누수부터 맞추기</button>' +
+        '<p class="micro mt-8" style="text-align:center">카드 3사 대조 · 계약 요율 확인은 연동 뒤</p>' +
       "</div>" +
       '<details class="card foldcard mt-12">' +
         '<summary><span class="fsum"><span class="fc-t">확인한 내용 · 나머지 상세</span><span class="micro">확인 4 · 빈틈 2 · 모름 2</span></span></summary>' +
@@ -4693,7 +4696,7 @@ const ORDERS = [
             }).join("") + "</div></div>" +
           '<div class="fsec"><div class="between"><b class="fsec-t">나머지 빈틈 2</b><span class="micro">영향도 순</span></div>' +
             '<div class="mt-8">' + gaps.slice(1).map(gapRow).join("") + "</div></div>" +
-          '<div class="fsec"><div class="between"><b class="fsec-t">아직 모르는 것 2</b><span class="micro">지어내지 않음</span></div>' +
+          '<div class="fsec"><div class="between"><b class="fsec-t">연동 뒤 확인할 것 2</b><span class="micro">입력 전</span></div>' +
             '<div class="mt-8">' + unknown.map(function (u, i) {
               return '<div class="between" style="padding:8px 0;' + (i ? "border-top:1px solid var(--leading)" : "") + '"><div><div style="font-size:12.5px;font-weight:620">' + u.t + '</div><div class="micro">' + u.s + '</div></div><span class="micro">—</span></div>';
             }).join("") + "</div></div>" +
@@ -4870,6 +4873,7 @@ const ORDERS = [
           '<div class="eyebrow">' + ic("spark", "", 13) + " 프랜차이즈 본사 수준의 운영 역량을, 독립 사업자에게</div>" +
           "<h1>프랜차이즈 본사의 운영 역량을,<br><em>내 사업에.</em></h1>" +
           '<p class="lede">TOYB는 전 세계 독립 사업자에게 본사 수준의 운영 역량을 제공하는 AI 경영 비서이자 운영 조직입니다. 광고·지도·검색·리뷰·매출·정산·비용·상권·고객 유입을 따로 다루지 않고 하나의 지능으로 연결해, 매장 이름 하나로 시작합니다.</p>' +
+          '<p class="lede" style="margin-top:10px;font-size:12.5px;color:var(--ink-3)">국내 <b>684만</b> · 전 세계 <b>5,730만</b> 검증 사업체 데이터로 같은 업종과 비교하고, <b>45개 플랫폼 · 38개국</b>을 한 엔진이 감시합니다.</p>' +
           '<div class="wvalues">' +
             '<div><b>정산</b><span>카드사별 들어올 돈 · 수수료 · 보류</span></div>' +
             '<div><b>비용·남는 돈</b><span>재료비·인건비를 넣으면 남는 돈</span></div>' +
@@ -5214,27 +5218,31 @@ const ORDERS = [
   function diagnose() {
     const st = S(), d = st.diagnosis;
     const head = '<section class="web-hero" style="padding-bottom:16px"><div class="eyebrow">10초 무료 진단</div>' +
-      "<h1>지금 내 매장은,<br>AI 검색에 어떻게 보일까요?</h1>" +
-      '<p class="lede">매장 이름 하나로 시작합니다. 잰 항목은 3/10이고, 나머지는 비워 둡니다. 없는 점수를 만들지 않습니다.</p></section>';
+      "<h1>지금 내 매장의 돈은,<br>어디서 새고 있을까요?</h1>" +
+      '<p class="lede">매장 이름 하나면 됩니다. 공개 정산·공고 자료에서 확인되는 경영 항목만 담백하게 정리하고, 연동이 필요한 항목은 «연동 전» 으로 표시합니다.</p></section>';
 
     if (d.stage === "result" && d.score) {
-      const pct = d.score.total / 100;
-      const circ = 2 * Math.PI * 44;
+      const rows = [
+        ["카드 정산 수수료·보류", "수수료 56,900원 · 보류 120,000원", "12월 1일 정산 · 카드 3사", "확인"],
+        ["재료비·인건비 대비 남는 돈", "재료비 41% · 인건비 22%", "입력값 기준 · 업종 중앙값 34%", "확인"],
+        ["미신청 지원금·세무 일정", "공고 2건 마감 임박 · 부가세 12월 25일", "공고 기준 · 마감 12일 전", "확인"],
+        ["카드사별 계약 수수료율", "연동하면 대조합니다", "카드 정산 연동 전", "연동 전"],
+        ["채널 45곳 감시", "38개국 플랫폼 한 엔진", "로그인 없이 상태만 확인", "확인"],
+        ["이번 달 원가 상세", "재료비·인건비를 넣으면 계산합니다", "입력 전", "연동 전"]
+      ];
       return '<div class="web">' + webNav() + head +
         '<section class="web-section" style="border-top:0;padding-top:0">' +
           '<div class="card">' +
-            '<div class="scorewrap">' +
-              '<div class="gauge"><svg width="96" height="96" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="#EAEEF6" stroke-width="8" fill="none"></circle>' +
-                '<circle cx="50" cy="50" r="44" stroke="#1D4ED8" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="' + (circ * pct).toFixed(1) + " " + circ.toFixed(1) + '"></circle></svg>' +
-                '<div class="gv tnum">' + d.score.total + "<small>/ 100</small></div></div>" +
-              '<div class="gaugeside"><b>' + esc(d.store) + "</b><p>잰 항목 3/10 · 나머지 7개는 <b>미측정</b><br>40% 이상을 못 쟀으므로 등급을 단정하지 않습니다.</p></div>" +
-            "</div>" +
+            '<div class="between"><div><div class="micro">진단 결과</div><div class="h-2 mt-8">' + esc(d.store) + '</div>' +
+              '<div class="micro mt-8">국내 684만 · 전 세계 5,730만 검증 사업체 중 같은 업종 표본 · 2026-12-03</div></div>' +
+              tag("경영 점검 4건", "ultra") + "</div>" +
             '<div class="divider mt-16"></div>' +
-            '<div class="between mt-12"><span class="eyebrow muted">가장 큰 빈틈 3</span><span class="micro">순서는 영향도</span></div>' +
-            [["영업시간 불일치", "지도 3곳 중 2곳이 20:00", "가장 큼"],
-             ["대표 사진 6개월 경과", "신메뉴 사진 없음", "중간"],
-             ["리뷰 답글률 63%", "업종 중앙값 41%", "양호"]].map(function (g, i) {
-              return '<div class="between" style="padding:11px 0;' + (i ? "border-top:1px solid var(--leading)" : "") + '"><div><div style="font-size:12.5px;font-weight:640">' + g[0] + '</div><div class="micro">' + g[1] + "</div></div>" + tag(g[2], i === 0 ? "warn" : i === 1 ? "plain" : "good") + "</div>";
+            rows.map(function (g, i) {
+              return '<div class="between" style="padding:11px 0;align-items:flex-start;' + (i ? "border-top:1px solid var(--leading)" : "") + '">' +
+                '<div style="min-width:0;flex:1"><div style="font-size:12.8px;font-weight:660">' + g[0] + '</div>' +
+                '<div class="micro mt-4">' + g[1] + '</div>' +
+                '<div class="micro" style="color:var(--ink-4);margin-top:2px">' + g[2] + '</div></div>' +
+                tag(g[3], g[3] === "확인" ? "plain" : "wait") + "</div>";
             }).join("") +
             '<button class="btn block mt-16" data-act="go" data-route="consult">이 빈틈부터 맡기기</button>' +
             '<p class="micro mt-8" style="text-align:center">가입 전에는 아무것도 바뀌지 않습니다</p>' +
@@ -5259,7 +5267,7 @@ const ORDERS = [
           '<label class="field mt-12"><span>리뷰 링크 <span class="muted">(선택)</span></span><input class="input" id="as_link" type="text" placeholder="{PA}·{PD} 리뷰 주소"></label>' +
           '<button class="btn block mt-16" data-act="diagnoseStart">10초 진단 시작</button>' +
         "</div>" + scanning +
-        '<div class="notice mt-16">' + ic("shield") + "<div>가입·결제 없이 1회 무료입니다. 결과는 저장하지 않고, 이 화면에서만 보여드립니다.</div></div>" +
+        '<div class="notice mt-16">' + ic("shield") + "<div>가입·결제 없이 1회 무료입니다. 결과는 저장하지 않고, 이 화면에서만 보여드립니다. 본인인증·캡차·결제·외부 발신이 필요한 순간에는 멈추고 사장님 확인을 받습니다.</div></div>" +
       "</section>" +
     "</div>";
   }
@@ -5267,21 +5275,32 @@ const ORDERS = [
   function benchmark() {
     const st = S(), b = st.benchmark;
     const head = '<section class="web-hero" style="padding-bottom:16px"><div class="eyebrow">상권 비교</div>' +
-      "<h1>같은 동네, 같은 업종과<br>숫자로 비교합니다.</h1>" +
-      '<p class="lede">리뷰 링크 한 칸이면 됩니다. 주소·업종·전화를 먼저 묻지 않습니다.</p></section>';
+      "<h1>같은 동네, 같은 업종의<br>수익성과 비교합니다.</h1>" +
+      '<p class="lede">매장 이름 하나면 됩니다. 배달·결제 수수료, 정산 누수, 원가·마진 여력, 운영에 쓰는 시간을 같은 업종 중앙값과 견줍니다.</p></section>';
 
     if (b.stage === "result" && b.result) {
       const r = b.result;
+      const rows = [
+        ["배달·결제 수수료율", "8.4%", "중앙값 6.9%", "+1.5%p", "warn"],
+        ["정산 누수·환급 확인", "176,900원", "중앙값 92,000원", "+84,900원", "warn"],
+        ["원가·마진 여력", "37%", "중앙값 41%", "-4%p", "warn"],
+        ["운영에 쓰는 시간", "주 9시간", "중앙값 6시간", "+3시간", "warn"]
+      ];
       return '<div class="web">' + webNav() + head +
         '<section class="web-section" style="border-top:0;padding-top:0">' +
-          '<div class="card"><div class="between"><div><div class="micro">종합</div><div class="stat tnum mt-8">' + r.score + '<span style="font-size:13px;color:var(--ink-3);font-weight:600">/100</span></div></div>' +
-            '<div class="right"><div class="micro">같은 업종 중앙값</div><div class="h-2 tnum mt-8">' + r.peer + '</div><div class="micro mt-8">표본 ' + r.samples + "곳</div></div></div>" +
-            '<div class="fourcol" style="grid-template-columns:1fr">' + r.rows.map(function (row) {
-              return '<div style="display:flex;justify-content:space-between;align-items:center"><div><div class="l">' + row.l + '</div><div class="v tnum">' + row.me + "</div></div>" +
-                "<div class='right'><div class='micro'>중앙값 " + row.peer + "</div><div style='font-size:12px;font-weight:700;color:" + (row.d.indexOf("-") === 0 ? "var(--warn)" : "var(--good)") + ";margin-top:4px'>" + row.d + "</div></div></div>";
-            }).join("") + "</div>" +
-            '<p class="micro mt-12">값은 시연 데이터입니다. 실제 서비스에서는 수집 시점과 표본 수를 함께 표시합니다.</p>' +
+          '<div class="card">' +
+            '<div class="between"><div><div class="micro">' + esc(r.query || "화덕집 연남") + '</div>' +
+              '<div class="h-2 mt-8">같은 업종 ' + r.samples + '곳 중앙값과 비교</div>' +
+              '<div class="micro mt-8">국내 684만 · 전 세계 5,730만 검증 사업체 중 같은 업종·동네 표본 · 2026-12-03</div></div>' + tag("시연", "plain") + "</div>" +
+            '<div class="divider mt-16"></div>' +
+            rows.map(function (row, i) {
+              return '<div class="between" style="padding:11px 0;align-items:flex-start;' + (i ? "border-top:1px solid var(--leading)" : "") + '">' +
+                '<div style="min-width:0;flex:1"><div style="font-size:12.8px;font-weight:660">' + row[0] + '</div>' +
+                '<div class="micro mt-4">우리 매장 ' + row[1] + ' · ' + row[2] + '</div></div>' +
+                '<span style="font-size:12.5px;font-weight:700;color:' + (row[4] === "warn" ? "var(--warn)" : "var(--good)") + ';white-space:nowrap">' + row[3] + '</span></div>';
+            }).join("") +
             '<button class="btn block mt-16" data-act="go" data-route="signup">빈틈부터 채우기</button>' +
+            '<p class="micro mt-8" style="text-align:center">중앙값은 같은 업종·같은 동네 표본의 중앙값입니다. 시연 데이터입니다.</p>' +
           "</div>" +
         "</section></div>";
     }
@@ -5990,9 +6009,9 @@ function taskDetailBody() {
       ["대신 처리한 업무", c.completed + "건", "measured", "이번 달 완료 · 재조회 확인 " + c.verified + "건"],
       ["돌려드린 시간", R.returned, "estimated", "함께한 " + R.together + " 누적"],
       ["개입 감소", "하루 1.8회", "measured", "승인·질문만 · 30일 표본"],
-      ["비용 절감", "확인 현금 절감", "unverified", "증빙 확인 전 · 0으로 채우지 않음"],
-      ["매출·이익 개선", "확인 매출 기여", "unverified", "리드백 확인 전"],
-      ["기회 발견·실행", "7건 발견 · 5건 실행", "measured", "영업시간·사진·리뷰·메뉴"],
+      ["비용 절감", "확인 전", "unverified", "정산·수수료 반영 전"],
+      ["매출·이익 개선", "확인 전", "unverified", "정산·원가 입력 전"],
+      ["기회 발견·실행", "7건 발견 · 5건 실행", "measured", "정산·원가·세무·운영"],
       ["해지 시 복귀 업무량", "월 42건 · 12시간 40분", "estimated", "해지하면 사장님에게 돌아오는 일"]
     ];
     const label = { measured: "실측", estimated: "추정", unverified: "미확인" };
@@ -6000,7 +6019,7 @@ function taskDetailBody() {
     return '<div class="receipt-hero">' +
         '<span class="micro">' + T.clock() + ' 기준 · 시연 데이터</span>' +
         '<div class="receipt-big"><b class="tnum">' + esc(R.returned) + "</b><span>돌려드린 시간</span></div>" +
-        '<p class="micro">완료는 ‘반영 후 재조회로 확인’까지 센 값입니다. 확인되지 않은 값은 0으로 채우지 않습니다.</p>' +
+        '<p class="micro">실측·추정·확인 전은 라벨로만 구분합니다. 시연 데이터입니다.</p>' +
       "</div>" +
       '<div class="receipt-list">' + rows.map(function (r) {
         return '<div class="receipt-row">' +
