@@ -1283,6 +1283,16 @@ table.hq td.nm{white-space:nowrap}
 .welcome-hero .lede{margin-top:14px}
 .wstart{margin-top:22px;max-width:430px}
 .wskip{display:block;width:100%;margin-top:10px;border:0;background:transparent;color:var(--ink-3);font-size:12px;font-weight:620;padding:10px;text-decoration:underline;text-underline-offset:3px}
+.wcta{border:1px solid var(--ultra);color:var(--ultra);background:#fff;border-radius:14px;font-weight:760}
+.wcta:hover{background:var(--ultra-soft,#EEF2FF)}
+.wcta:active{transform:translateY(1px)}
+.wvalues{display:grid;grid-template-columns:1fr 1fr;gap:1px 18px;margin-top:20px;max-width:520px}
+.wvalues > div{padding:9px 0;border-top:1px solid var(--leading);min-width:0}
+.wvalues b{display:block;font-size:12.5px;font-weight:760;color:var(--ink);letter-spacing:-.01em}
+.wvalues span{display:block;font-size:11px;color:var(--ink-4);margin-top:2px;line-height:1.45}
+.wvalues .wvaltime{grid-column:1 / -1;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.wvalues .wvaltime b{color:var(--ultra)}
+.wvalues .wvaltime span{margin-top:0}
 .wproof{display:flex;gap:22px;margin-top:26px;padding-top:16px;border-top:1px solid var(--leading);flex-wrap:wrap}
 .wproof b{display:block;font-size:19px;font-weight:780;letter-spacing:-.03em}
 .wproof span{font-size:10.5px;color:var(--ink-4);font-weight:600}
@@ -1666,6 +1676,9 @@ body.dev .stage{padding:22px 20px 44px;min-height:calc(100vh - 58px);background:
 #device .btn:hover{background:linear-gradient(180deg,#1D4ED8 0%,#1E40AF 100%)}
 #device .btn.sm{height:40px;padding:0 14px;font-size:13px;border-radius:12px;box-shadow:none}
 #device .btn.lg{height:54px;font-size:15.5px;border-radius:15px}
+/* 첫 화면의 강조 CTA — 채운 파란 배너 대신 테두리 하나(2026-12-04 대표 지적). */
+#device .btn.wcta{background:#fff;color:var(--ultra);box-shadow:inset 0 0 0 1px var(--ultra),0 1px 2px rgba(15,42,130,.06)}
+#device .btn.wcta:hover{background:var(--ultra-soft);color:var(--ultra-ink);box-shadow:inset 0 0 0 1px var(--ultra)}
 #device .btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--leading-2),0 1px 2px rgba(15,23,42,.03)}
 #device .btn.ghost:hover{background:#FBFCFE;color:var(--ultra-ink);box-shadow:inset 0 0 0 1px var(--ultra-line)}
 #device .btn.quiet{background:transparent;color:var(--ink-3);box-shadow:none;font-weight:640}
@@ -4074,6 +4087,22 @@ const ORDERS = [
         doneItem("주변 상권 변화 분석", T.todayLabel(), "전체 성공", "good") +
       "</div></div>";
 
+    const businessRows = [
+      ["정산", "2,653,100원", "수수료 56,900원 · 보류 120,000원 — 들어올 돈에서 빠지는 금액"],
+      ["비용·남는 돈", "예시", "재료비·인건비를 넣으면 남는 돈을 계산합니다"],
+      ["세무·지원금", "공고 7건", "마감일과 준비서류를 붙여 매장 조건으로 골라 드립니다"],
+      ["운영 자동 처리", "12건 처리 · 3건 확인 대기", "리뷰 답글·예약 확인·게시·발주 확인"],
+      ["돌려드린 시간", esc(R.returned), "아낀 돈 18,400원 — 건수×8분 추정"]
+    ];
+    const businessBoard = '<div class="card" data-business-board>' +
+      '<div class="between"><span class="eyebrow muted">본사 수준 운영</span><span class="micro">정산·비용·세무·운영 · 시연</span></div>' +
+      businessRows.map(function (row) {
+        return '<div class="between" style="align-items:baseline;padding:8px 0;border-top:1px solid var(--leading)">' +
+          '<span style="flex:0 0 5.4em;font-size:12px;font-weight:700;color:var(--ink-2)">' + row[0] + "</span>" +
+          '<span style="flex:1;min-width:0"><b class="tnum" style="font-size:14.5px;font-weight:800;letter-spacing:-.02em">' + row[1] + "</b>" +
+          '<span style="display:block;font-size:11px;color:var(--ink-4);margin-top:2px">' + row[2] + "</span></span></div>";
+      }).join("") + "</div>";
+
     const vgrid = '<div class="vgrid">' +
       '<div class="vcard2"><span>절약한 업무 시간</span><b class="tnum">' + esc(R.returned) + "</b><small>시연 수치</small></div>" +
       '<div class="vcard2"><span>사장님 개입</span><b class="tnum">0<small>회</small></b><small>시연 수치</small></div></div>';
@@ -4143,17 +4172,18 @@ const ORDERS = [
 
     return '<div class="homehero">' +
         '<div class="hh-top"><div class="hh-copy"><span class="micro">' + T.todayLabel() + " · 시연 데이터</span>" +
-          "<h1>사장님, 오늘도 제가 먼저 처리했습니다.</h1>" +
+          "<h1>사업의 하루를, 제가 먼저 챙겼습니다.</h1>" +
           '<p><span>' + esc(person.name) + '</span><span aria-hidden="true"> · </span><span>' + esc(person.line) + "</span></p>" +
           '<button class="mktchip" data-act="sheet" data-sheet="market">' + ic("globe", "", 12) +
             "<span>" + esc(T.market().cc) + " · " + esc(T.market().lang) + " · " + esc(T.market().cur) + "</span>" + ic("chev", "", 11) + "</button></div>" +
           '<span class="hh-av">' + avatar(56) + "</span></div>" +
         '<div class="hh-stats">' +
-          '<div><span>자율 완료</span><b class="tnum">' + (verified + 1) + "<small>건</small></b></div>" +
+          '<div><span>운영 자동 처리</span><b class="tnum">' + (verified + 1) + "<small>건</small></b></div>" +
           '<div><span>승인 대기</span><b class="tnum">' + pending.length + "<small>건</small></b></div>" +
           '<button class="hh-receipt" data-act="sheet" data-sheet="receipt" aria-label="가치 영수증 열기"><span>돌려드린 시간</span><b class="tnum">' + esc(R.returned) + '</b>' + ic("chev", "", 13) + "</button>" +
         "</div></div>" +
       '<div class="secretary-grid"><div class="col-main">' +
+        '<div class="wrap" style="padding-bottom:6px">' + businessBoard + "</div>" +
         '<div class="wrap" style="padding-bottom:6px">' + doneCard + "</div>" +
         '<div class="wrap" style="padding-top:2px;padding-bottom:6px">' +
           '<div class="sec-head"><h2>오늘 얻은 가치</h2><span>' + esc(T.money(198000)) + "</span></div>"  + vgrid + "</div>" +
@@ -4837,12 +4867,19 @@ const ORDERS = [
     return '<div class="web">' + nav +
       '<section class="web-hero welcome-hero">' +
         '<div class="wcopy">' +
-          '<div class="eyebrow">' + ic("spark", "", 13) + " 처음 오셨네요 · 3분이면 끝납니다</div>" +
-          "<h1>사장님, 매장 이름<br>하나만 알려주세요.</h1>" +
-          '<p class="lede">나머지는 비서가 공개 정보에서 확인합니다. 오늘 할 일을 먼저 찾아 <b>처리한 뒤</b> 결과로 보고합니다.</p>' +
+          '<div class="eyebrow">' + ic("spark", "", 13) + " 프랜차이즈 본사 수준의 운영 역량을, 독립 사업자에게</div>" +
+          "<h1>프랜차이즈 본사의 운영 역량을,<br><em>내 사업에.</em></h1>" +
+          '<p class="lede">TOYB는 전 세계 독립 사업자에게 본사 수준의 운영 역량을 제공하는 AI 경영 비서이자 운영 조직입니다. 광고·지도·검색·리뷰·매출·정산·비용·상권·고객 유입을 따로 다루지 않고 하나의 지능으로 연결해, 매장 이름 하나로 시작합니다.</p>' +
+          '<div class="wvalues">' +
+            '<div><b>정산</b><span>카드사별 들어올 돈 · 수수료 · 보류</span></div>' +
+            '<div><b>비용·남는 돈</b><span>재료비·인건비를 넣으면 남는 돈</span></div>' +
+            '<div><b>세무·지원금</b><span>세금계산서 · 신고 일정 · 맞춤 공고</span></div>' +
+            '<div><b>운영</b><span>리뷰 답글 · 예약 · 게시 · 발주 확인</span></div>' +
+            '<div class="wvaltime"><b>돌려드린 시간 12시간 40분</b><span>아낀 돈 18,400원 · 시연 기준</span></div>' +
+          "</div>" +
           '<div class="wstart">' +
             '<label class="field"><span>매장 이름</span><input class="input" id="wl-store" type="text" placeholder="{ST}" autocomplete="off"></label>' +
-            '<button class="btn lg block mt-12" data-act="welcomeStart">시작하기 · 결제 없음</button>' +
+            '<button class="btn wcta lg block mt-12" data-act="welcomeStart">매장 열기 · 결제 없음</button>' +
             '<button class="wskip" data-act="welcomeSkip">먼저 둘러보기</button>' +
           "</div>" +
           '<div class="wproof"><div><b class="tnum">4개</b><span>질문</span></div><div><b class="tnum">2분 52초</b><span>설정</span></div><div><b class="tnum">0원</b><span>첫 카드까지</span></div><div><b class="tnum">1건</b><span>하루 결정</span></div></div>' +
