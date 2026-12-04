@@ -2591,7 +2591,7 @@ body:not(.dev) #device .tabbar{padding-bottom:calc(10px + env(safe-area-inset-bo
     ],
     monthRows: [
       { label: "정산·수수료 확인", count: 9, time: "3시간 45분" },
-      { label: "원가·마진 점검", count: 6, time: "1시간 30분" },
+      { label: "비용·남는 돈 점검", count: 6, time: "1시간 30분" },
       { label: "세무·지원금 일정", count: 4, time: "2시간 10분" },
       { label: "운영 자동 처리", count: 18, time: "4시간 30분" }
     ]
@@ -2797,7 +2797,7 @@ const ORDERS = [
     activity: [],
     decisions: { approve: 0, decline: 0, sample: 0 },
     chat: [
-      { from: "TOBI", text: "사장님, 아침에 카드 3사 정산과 원가·세무 일정을 먼저 확인했습니다. 12월 1일 정산에서 수수료 56,900원·보류 120,000원이 빠졌고, 지원금 2건은 마감이 12일 남았습니다.", at: "08:12", sign: true },
+      { from: "TOBI", text: "사장님, 아침에 카드 3사 정산과 비용·세무 일정을 먼저 확인했습니다. 12월 1일 정산에서 수수료 56,900원·보류 120,000원이 빠졌고, 지원금 2건은 마감이 12일 남았습니다.", at: "08:12", sign: true },
       { from: "me", text: "이번 주 들어올 돈부터 보여줘", at: "08:40" },
       { from: "TOBI", text: "네. 카드사별 입금예정액과 수수료·보류를 한 장으로 정리했습니다. 반영한 뒤 다시 읽어 확인하고 결과를 보고드리겠습니다.", at: "08:41", card: "card-hours" }
     ],
@@ -3462,7 +3462,7 @@ const ORDERS = [
         rows: [
           { l: "배달·결제 수수료율", me: "8.4%", peer: "6.9%", d: "+1.5%p", tone: "warn" },
           { l: "정산 누수·환급 확인", me: "176,900원", peer: "92,000원", d: "+84,900원", tone: "warn" },
-          { l: "원가·마진 여력", me: "37%", peer: "41%", d: "-4%p", tone: "warn" },
+          { l: "비용·남는 돈 여력", me: "37%", peer: "41%", d: "-4%p", tone: "warn" },
           { l: "운영에 쓰는 시간", me: "주 9시간", peer: "주 6시간", d: "+3시간", tone: "warn" }
         ]
       };
@@ -4088,7 +4088,7 @@ const ORDERS = [
         '<button class="btn quiet sm" data-act="sheet" data-sheet="worklog">업무 내역' + ic("chev", "", 13) + "</button></div>" +
       '<div class="mt-8" role="list">' +
         doneItem("카드 정산 확인", "카드 3사 · 수수료 56,900원 · 보류 120,000원", "부분 성공", "warn") +
-        doneItem("원가·마진 점검", "재료비 41% · 인건비 22% · 입력값 기준", "전체 성공", "good") +
+        doneItem("비용·남는 돈 점검", "재료비 41% · 인건비 22% · 입력값 기준", "전체 성공", "good") +
         doneItem("지원금·세무 일정", "마감 2건 · 준비서류 3개", "전체 성공", "good") +
       "</div></div>";
 
@@ -4143,7 +4143,7 @@ const ORDERS = [
       shown.map(bubble).join("") +
       (st.chatBusy ? '<div class="msg">' + avatar(26) + '<div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div></div>' : "");
 
-    const sugg = ["오늘 뭐 해야 해?", "이번 주 들어올 돈", "지원금 마감", "원가·마진 보기"];
+    const sugg = ["오늘 뭐 해야 해?", "이번 주 들어올 돈", "지원금 마감", "비용·남는 돈 보기"];
     const composer = '<form class="composer" id="askform" novalidate>' +
       '<div class="sugg">' + sugg.map(function (s) { return '<button data-act="sugg" data-text="' + esc(s) + '">' + esc(s) + "</button>"; }).join("") + "</div>" +
       '<div class="box"><input id="asktext" name="question" type="text" placeholder="비서에게 무엇이든 말씀하세요." value="' + esc(st.chatDraft) + '" aria-label="비서에게 보낼 말">' +
@@ -4308,8 +4308,8 @@ const ORDERS = [
       { k: "time", l: "돌려드린 시간", v: R.returned, s: "함께한 " + R.together + " 누적", st: "estimated" },
       { k: "intervention", l: "개입 감소", v: "하루 1.8회", s: "승인·질문만 · 30일 표본", st: "measured" },
       { k: "cost", l: "비용 절감", v: "확인 전", s: "정산·수수료 반영 전", st: "unverified" },
-      { k: "revenue", l: "매출·이익 개선", v: "확인 전", s: "정산·원가 입력 전", st: "unverified" },
-      { k: "opportunity", l: "기회 발견·실행", v: "7건 발견 · 5건 실행", s: "정산·원가·세무·운영", st: "measured" },
+      { k: "revenue", l: "매출·이익 개선", v: "확인 전", s: "정산·비용 입력 전", st: "unverified" },
+      { k: "opportunity", l: "기회 발견·실행", v: "7건 발견 · 5건 실행", s: "정산·비용·세무·운영", st: "measured" },
       { k: "exit", l: "해지 시 복귀 업무량", v: "월 42건 · 12시간 40분", s: "해지하면 사장님에게 돌아오는 일", st: "estimated" }
     ];
     const value7 = v7map.map(function (x) {
@@ -4665,7 +4665,7 @@ const ORDERS = [
     ];
     const unknown = [
       { t: "카드사별 계약 수수료율", s: "연동 전" },
-      { t: "이번 달 원가 상세", s: "재료비 입력 전" }
+      { t: "이번 달 비용 상세", s: "재료비 입력 전" }
     ];
     const gapRow = function (g, i) {
       return '<div class="between" style="padding:9px 0;' + (i ? "border-top:1px solid var(--leading)" : "") + '">' +
@@ -5228,7 +5228,7 @@ const ORDERS = [
         ["미신청 지원금·세무 일정", "공고 2건 마감 임박 · 부가세 12월 25일", "공고 기준 · 마감 12일 전", "확인"],
         ["카드사별 계약 수수료율", "연동하면 대조합니다", "카드 정산 연동 전", "연동 전"],
         ["채널 45곳 감시", "38개국 플랫폼 한 엔진", "로그인 없이 상태만 확인", "확인"],
-        ["이번 달 원가 상세", "재료비·인건비를 넣으면 계산합니다", "입력 전", "연동 전"]
+        ["이번 달 비용 상세", "재료비·인건비를 넣으면 계산합니다", "입력 전", "연동 전"]
       ];
       return '<div class="web">' + webNav() + head +
         '<section class="web-section" style="border-top:0;padding-top:0">' +
@@ -5276,14 +5276,14 @@ const ORDERS = [
     const st = S(), b = st.benchmark;
     const head = '<section class="web-hero" style="padding-bottom:16px"><div class="eyebrow">상권 비교</div>' +
       "<h1>같은 동네, 같은 업종의<br>수익성과 비교합니다.</h1>" +
-      '<p class="lede">매장 이름 하나면 됩니다. 배달·결제 수수료, 정산 누수, 원가·마진 여력, 운영에 쓰는 시간을 같은 업종 중앙값과 견줍니다.</p></section>';
+      '<p class="lede">매장 이름 하나면 됩니다. 배달·결제 수수료, 정산 누수, 비용·남는 돈 여력, 운영에 쓰는 시간을 같은 업종 중앙값과 견줍니다.</p></section>';
 
     if (b.stage === "result" && b.result) {
       const r = b.result;
       const rows = [
         ["배달·결제 수수료율", "8.4%", "중앙값 6.9%", "+1.5%p", "warn"],
         ["정산 누수·환급 확인", "176,900원", "중앙값 92,000원", "+84,900원", "warn"],
-        ["원가·마진 여력", "37%", "중앙값 41%", "-4%p", "warn"],
+        ["비용·남는 돈 여력", "37%", "중앙값 41%", "-4%p", "warn"],
         ["운영에 쓰는 시간", "주 9시간", "중앙값 6시간", "+3시간", "warn"]
       ];
       return '<div class="web">' + webNav() + head +
@@ -6010,8 +6010,8 @@ function taskDetailBody() {
       ["돌려드린 시간", R.returned, "estimated", "함께한 " + R.together + " 누적"],
       ["개입 감소", "하루 1.8회", "measured", "승인·질문만 · 30일 표본"],
       ["비용 절감", "확인 전", "unverified", "정산·수수료 반영 전"],
-      ["매출·이익 개선", "확인 전", "unverified", "정산·원가 입력 전"],
-      ["기회 발견·실행", "7건 발견 · 5건 실행", "measured", "정산·원가·세무·운영"],
+      ["매출·이익 개선", "확인 전", "unverified", "정산·비용 입력 전"],
+      ["기회 발견·실행", "7건 발견 · 5건 실행", "measured", "정산·비용·세무·운영"],
       ["해지 시 복귀 업무량", "월 42건 · 12시간 40분", "estimated", "해지하면 사장님에게 돌아오는 일"]
     ];
     const label = { measured: "실측", estimated: "추정", unverified: "미확인" };
